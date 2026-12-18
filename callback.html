@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Radar de Productos · autorización</title>
+<style>
+:root{color-scheme:dark;--bg:#0a2540;--sky:#8fd3ff;--pink:#ff5c8a}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--bg);color:#fff;font:16px/1.55 system-ui,sans-serif;padding:20px}
+main{max-width:640px;width:100%}
+h1{font-size:28px;margin:0 0 10px;line-height:1.15}
+p{color:rgba(255,255,255,.78);margin:0 0 14px}
+textarea{width:100%;min-height:110px;font:14px/1.4 ui-monospace,monospace;padding:12px;border-radius:10px;border:1px solid rgba(143,211,255,.35);background:rgba(255,255,255,.05);color:#fff;resize:vertical}
+button{margin-top:12px;min-height:44px;padding:0 20px;border:0;border-radius:10px;background:var(--sky);color:#0a2540;font-weight:700;font-size:16px;cursor:pointer}
+.err{color:var(--pink)}
+</style>
+</head>
+<body>
+<main>
+  <h1 id="t">Autorización recibida</h1>
+  <p id="m">Copia esta dirección completa y pégala en la terminal donde corre <code>ml_token.py login</code>.</p>
+  <textarea id="u" readonly aria-label="Dirección para copiar"></textarea>
+  <button id="b" type="button">Copiar</button>
+  <p style="margin-top:18px;font-size:14px">Esta página no guarda ni envía nada: solo muestra la dirección para que la copies. El código caduca en minutos y sirve una sola vez.</p>
+</main>
+<script>
+{
+  const q = new URLSearchParams(location.search);
+  const u = document.getElementById('u');
+  u.value = location.href;
+  if (q.get('error')) {
+    document.getElementById('t').textContent = 'No se autorizó';
+    const m = document.getElementById('m');
+    m.textContent = 'Mercado Libre respondió: ' + q.get('error') + (q.get('error_description') ? ' — ' + q.get('error_description') : '');
+    m.className = 'err';
+  } else if (!q.get('code')) {
+    document.getElementById('t').textContent = 'Página de regreso de Radar de Productos';
+    document.getElementById('m').textContent = 'Aquí regresa Mercado Libre después de autorizar la herramienta. Sin un código en la dirección no hay nada que copiar.';
+  }
+  document.getElementById('b').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(u.value); document.getElementById('b').textContent = 'Copiado'; }
+    catch { u.select(); }
+  });
+}
+</script>
+</body>
+</html>
